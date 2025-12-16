@@ -51,6 +51,8 @@ body.glow {
 @media (max-width: 900px) {
     .app {
         grid-template-columns: 1fr;
+        left: 0;
+        padding: 24px 12px;
     }
 }
 
@@ -440,5 +442,11 @@ button:active {
     width: 200px;
     border: none;
     left: 100px;
+}
 
+@media (max-width: 640px) {
+    .tohome {
+        width: 100%;
+        left: 0;
+    }
 }

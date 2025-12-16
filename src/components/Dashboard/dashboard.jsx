@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "./dashboard.css";
 import img1 from '../../assets/img/1.png'
 import { LuTickets } from "react-icons/lu";
@@ -53,6 +53,15 @@ const events = [
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
+  const [todayTickets, setTodayTickets] = useState(0);
+  const [totalRevenue, setTotalRevenue] = useState(0);
+  const [revenueSeries, setRevenueSeries] = useState([]);
+  const [revenueLabels, setRevenueLabels] = useState([]);
+  const [weeklyPieData, setWeeklyPieData] = useState([]);
+  const [totalCustomers, setTotalCustomers] = useState(0);
+  const [latestSalesDynamic, setLatestSalesDynamic] = useState([]);
   const onlogin = () => {
     navigate('/');
   }
@@ -62,7 +71,9 @@ export default function Dashboard() {
   const oncustomer = () => {
     navigate('/customer');
   }
-  
+  const ontour = () => {
+    navigate('/trips');
+  }
 
   const data = [
     { label: 'Group A', value: 400, color: '#0088FE' },
@@ -72,13 +83,13 @@ export default function Dashboard() {
   ];
   const pData = [2400, 1398, 9800, 3908, 4800, 3800, 4300];
   const xLabels = [
-    'Page A',
-    'Page B',
-    'Page C',
-    'Page D',
-    'Page E',
-    'Page F',
-    'Page G',
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
   ];
 
 
@@ -94,6 +105,82 @@ export default function Dashboard() {
     const percent = params.value / TOTAL;
     return `${(percent * 100).toFixed(0)}%`;
   };
+
+  // Build dynamic stats from stored customers/receipts
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("customers");
+      if (!stored) return;
+      const customers = JSON.parse(stored);
+      setTotalCustomers(customers.length);
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      // Tickets sold today
+      const todaysTickets = customers.filter(
+        (c) => c?.dateJoin === todayStr
+      ).length;
+      setTodayTickets(todaysTickets);
+
+      // Total revenue (all time)
+      const totalRev = customers.reduce(
+        (sum, c) => sum + Number(c?.totalSpent || 0),
+        0
+      );
+      setTotalRevenue(totalRev);
+
+      // Last 7 days revenue
+      const days = Array.from({ length: 7 }).map((_, idx) => {
+        const d = new Date();
+        d.setDate(d.getDate() - (6 - idx));
+        return d;
+      });
+
+      const labelFormatter = (d) =>
+        d.toLocaleDateString(undefined, { weekday: "short" });
+
+      const dayLabels = days.map(labelFormatter);
+      const perDayRevenue = days.map((d) => {
+        const key = d.toISOString().slice(0, 10);
+        return customers
+          .filter((c) => c?.dateJoin === key)
+          .reduce((sum, c) => sum + Number(c?.totalSpent || 0), 0);
+      });
+
+      setRevenueSeries(perDayRevenue);
+      setRevenueLabels(dayLabels);
+
+      // Weekly pie: split revenue into 3 buckets by amount per ticket
+      let low = 0, mid = 0, high = 0;
+      customers.forEach((c) => {
+        const v = Number(c?.totalSpent || 0);
+        if (v <= 50) low += v;
+        else if (v <= 150) mid += v;
+        else high += v;
+      });
+      const pie = [
+        { label: "≤ $50", value: low || 1, color: "#22c55e" },
+        { label: "$51–150", value: mid || 1, color: "#06b6d4" },
+        { label: "> $150", value: high || 1, color: "#f97316" },
+      ];
+      setWeeklyPieData(pie);
+
+      // Build latest sales list (most recent 5 bookings)
+      const sorted = [...customers].sort((a, b) => {
+        const ad = a.lastOrder || a.dateJoin || "";
+        const bd = b.lastOrder || b.dateJoin || "";
+        return bd.localeCompare(ad);
+      });
+      const latest = sorted.slice(0, 5).map((c) => ({
+        name: c.name || "Guest",
+        event: c.ticketOrdered || c.location || "Trip",
+        time: c.lastOrder || c.dateJoin || "",
+      }));
+      setLatestSalesDynamic(latest);
+    } catch (e) {
+      console.error("Failed to compute dashboard stats", e);
+    }
+  }, []);
   return (
     <div className="dashboard-root">
       <aside className="sidebar">
@@ -104,7 +191,7 @@ export default function Dashboard() {
         <nav className="side-nav">
           <div className="nav-section-title">Main Menu</div>
           <a className="nav-item active">Dashboard</a>
-          <div className="nav-item group">
+          <div className="nav-item group" onClick={toticket}>
             <div  onClick={toticket}>Tickets</div>
             <div className="badge" onClick={toticket} >2</div>
           </div>
@@ -113,12 +200,18 @@ export default function Dashboard() {
           <div style={{ height: 12 }} />
 
           <a className="nav-item" onClick={oncustomer}>Customer</a>
-
-          <a className="nav-item" onClick={onlogin}>Login</a>
+           <a className="nav-item" onClick={ontour}>Tours</a>
+          {/* <a className="nav-item" onClick={onlogin}>Login</a> */}
           <a  className="nav-item" onClick={onlogin}>Log Out</a>
         </nav>
 
-        <button className="btn-primary sidebar-btn">Get summary report now</button>
+        <button
+          className="btn-primary sidebar-btn"
+          type="button"
+          onClick={() => setShowSummary(true)}
+        >
+          Get summary report now
+        </button>
 
         <div className="sidebar-footer">
           <small>Karciz Ticketing Admin Dashboard</small>
@@ -132,13 +225,104 @@ export default function Dashboard() {
 
           <div className="topbar-right">
             <div className="search">
-              <input className="search-input" placeholder="search here" />
+              {/* <input className="search-input" placeholder="search here" /> */}
             </div>
-            <div className="icon-btn">⚙️</div>
-            <div className="icon-btn">🔔</div>
+            {/* <div className="icon-btn">⚙️</div> */}
+            <div className="icon-btn" onClick={() => setShowNotifications(true)}>🔔</div>
             <img className="avatar" src={img1} alt="user" />
           </div>
         </header>
+
+        {showSummary && (
+          <div
+            className="dash-summary-backdrop"
+            onClick={() => setShowSummary(false)}
+          >
+            <div
+              className="dash-summary-popup"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="dash-summary-header">
+                <span>Today&apos;s Summary</span>
+                <button
+                  type="button"
+                  className="dash-summary-close"
+                  onClick={() => setShowSummary(false)}
+                >
+                  ✖
+                </button>
+              </div>
+              <div className="dash-summary-body">
+                <div className="dash-summary-grid">
+                  <div className="dash-summary-card">
+                    <div className="dash-summary-label">Tickets Sold Today</div>
+                    <div className="dash-summary-value">{todayTickets}</div>
+                  </div>
+                  <div className="dash-summary-card">
+                    <div className="dash-summary-label">Today&apos;s Revenue</div>
+                    <div className="dash-summary-value">
+                      $
+                      {revenueSeries.length
+                        ? revenueSeries[revenueSeries.length - 1].toFixed(2)
+                        : "0.00"}
+                    </div>
+                  </div>
+                  <div className="dash-summary-card">
+                    <div className="dash-summary-label">Total Revenue</div>
+                    <div className="dash-summary-value">
+                      ${totalRevenue.toFixed(2)}
+                    </div>
+                  </div>
+                  <div className="dash-summary-card">
+                    <div className="dash-summary-label">Total Customers</div>
+                    <div className="dash-summary-value">{totalCustomers}</div>
+                  </div>
+                </div>
+                <div className="dash-summary-note">
+                  These metrics are calculated from all receipts currently stored in
+                  the system.
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showNotifications && (
+          <div className="notification-backdrop" onClick={() => setShowNotifications(false)}>
+            <div
+              className="notification-popup"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="notification-header">
+                <span>Notifications</span>
+                <button
+                  type="button"
+                  className="notification-close"
+                  onClick={() => setShowNotifications(false)}
+                >
+                  ✖
+                </button>
+              </div>
+              <div className="notification-body">
+                {(latestSalesDynamic.length ? latestSalesDynamic : latestSales).map((item, idx) => (
+                  <div key={idx} className="notification-item">
+                    <div className="notification-title">
+                      {item.name} bought a ticket
+                    </div>
+                    <div className="notification-sub">
+                      {item.event} • {item.time}
+                    </div>
+                  </div>
+                ))}
+                {latestSales.length === 0 && (
+                  <div className="notification-empty">
+                    No notifications yet.
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         <section className="top-cards">
           <div className="card card-gradient stat-card" style={{ backgroundColor: "#0ea5a4" }}>
@@ -333,7 +517,7 @@ export default function Dashboard() {
             <div className="card list-card">
               <div className="list-title">Latest Sales</div>
               <div className="list-items">
-                {latestSales.map((s, idx) => (
+                {(latestSalesDynamic.length ? latestSalesDynamic : latestSales).map((s, idx) => (
                   <div className="sales-item" key={idx}>
                     <div className="avatar-circle">💚</div>
                     <div className="sales-meta">

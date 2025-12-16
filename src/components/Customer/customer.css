@@ -1,8 +1,13 @@
-    /* Layout */
+/* Layout */
 .layout {
   display: flex;
   height: 100vh;
-  background: #0f172a;
+  background:
+    radial-gradient(circle at top left, rgba(56, 189, 248, 0.15), transparent 55%),
+    radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.12), transparent 55%),
+    url("https://images.unsplash.com/photo-1515165562835-c4c9e0737eaa?auto=format&fit=crop&w=1600&q=60")
+      center/cover fixed no-repeat,
+    #0f172a;
   color: #fff;
   font-family: sans-serif;
 }
@@ -160,5 +165,155 @@ tr:hover {
   border-radius: 999px;
   object-fit: cover;
   border: 2px solid rgba(255, 255, 255, 0.03)
+}
+
+/* New customer welcome popup */
+.customer-welcome-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+
+.customer-welcome-popup {
+  width: 420px;
+  max-width: 90vw;
+  background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.16), transparent 60%),
+              #020617;
+  border-radius: 18px;
+  box-shadow:
+    0 18px 45px rgba(15, 23, 42, 0.9),
+    0 0 0 1px rgba(148, 163, 184, 0.3);
+  overflow: hidden;
+}
+
+.customer-welcome-header {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.98), rgba(30, 64, 175, 0.9));
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.customer-welcome-close {
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.customer-welcome-close:hover {
+  color: #e5e7eb;
+}
+
+.customer-welcome-body {
+  padding: 18px 20px 20px;
+}
+
+.customer-welcome-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.customer-welcome-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin: 4px 0;
+}
+
+.customer-welcome-row .label {
+  color: #9ca3af;
+}
+
+.customer-welcome-row .value {
+  font-weight: 600;
+}
+
+.customer-welcome-note {
+  margin-top: 14px;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+/* Responsive layout */
+@media (max-width: 960px) {
+  .layout {
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-right: none;
+    border-bottom: 1px solid #111827;
+  }
+
+  .logo {
+    margin-bottom: 0;
+  }
+
+  .menu {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .content {
+    padding: 20px;
+  }
+
+  .customer-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .total-box {
+    width: 100%;
+    text-align: left;
+  }
+
+  .table-box {
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .content {
+    padding: 16px;
+  }
+
+  .table-box {
+    overflow-x: auto;
+  }
+
+  table {
+    min-width: 720px;
+  }
+
+  .btn-new {
+    width: 100%;
+    text-align: center;
+  }
 }
 
