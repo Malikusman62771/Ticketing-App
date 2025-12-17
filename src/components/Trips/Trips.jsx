@@ -1,6 +1,15 @@
 import React, { useState } from "react";
 import "./Trips.css";
 import { useNavigate } from "react-router-dom";
+import muree from '../../assets/img/murree.png'
+import naran from '../../assets/img/Nran.png'
+import china from '../../assets/img/China border.png'
+import skardu from '../../assets/img/Skardu.png'
+import nellum from '../../assets/img/Nellum.png'
+import swat from '../../assets/img/Swat.png'
+import fairy from '../../assets/img/Fairy.png'
+
+
 
 const TRIPS = [
   {
@@ -10,8 +19,7 @@ const TRIPS = [
     from: "Lahore",
     to: "Murree",
     price: 8500,
-    image:
-      "https://images.unsplash.com/photo-1521292270410-a8c53642e9d0?auto=format&fit=crop&w=900&q=80",
+    image: muree,
   },
   {
     id: "trip-naran",
@@ -20,8 +28,7 @@ const TRIPS = [
     from: "Islamabad",
     to: "Naran",
     price: 16500,
-    image:
-      "https://images.unsplash.com/photo-1543877087-ebf71fde2be1?auto=format&fit=crop&w=900&q=80",
+    image: naran,
   },
   {
     id: "trip-khunjrab",
@@ -30,8 +37,7 @@ const TRIPS = [
     from: "Lahore",
     to: "Khunjerab Pass (China Border)",
     price: 32500,
-    image:
-      "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=900&q=80",
+    image: china,
   },
   {
     id: "trip-hunza",
@@ -50,8 +56,7 @@ const TRIPS = [
     from: "Lahore",
     to: "Skardu",
     price: 34500,
-    image:
-      "https://images.unsplash.com/photo-1598944496057-2938439b75d2?auto=format&fit=crop&w=900&q=80",
+    image: skardu,
   },
   {
     id: "trip-neelum",
@@ -60,8 +65,7 @@ const TRIPS = [
     from: "Islamabad",
     to: "Neelum Valley",
     price: 18500,
-    image:
-      "https://images.unsplash.com/photo-1601297183305-6df142704ea2?auto=format&fit=crop&w=900&q=80",
+    image: nellum,
   },
   {
     id: "trip-swat",
@@ -70,8 +74,7 @@ const TRIPS = [
     from: "Peshawar",
     to: "Swat & Kalam",
     price: 17200,
-    image:
-      "https://images.unsplash.com/photo-1581276879432-15e50529f34c?auto=format&fit=crop&w=900&q=80",
+    image: swat,
   },
   {
     id: "trip-fairy",
@@ -80,8 +83,7 @@ const TRIPS = [
     from: "Islamabad",
     to: "Fairy Meadows",
     price: 25900,
-    image:
-      "https://images.unsplash.com/photo-1548783307-f63adc1f6e9c?auto=format&fit=crop&w=900&q=80",
+    image: fairy,
   },
 ];
 

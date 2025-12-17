@@ -2,12 +2,8 @@
 .layout {
   display: flex;
   height: 100vh;
-  background:
-    radial-gradient(circle at top left, rgba(56, 189, 248, 0.15), transparent 55%),
-    radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.12), transparent 55%),
-    url("https://images.unsplash.com/photo-1515165562835-c4c9e0737eaa?auto=format&fit=crop&w=1600&q=60")
-      center/cover fixed no-repeat,
-    #0f172a;
+  
+    
   color: #fff;
   font-family: sans-serif;
 }

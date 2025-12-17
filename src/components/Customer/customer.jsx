@@ -203,150 +203,157 @@ export default function CustomerDashboard() {
 
         {/* TABLE */}
         <div className="table-box">
-          <table  >           
-              <tr   className="table1">
-                <th></th>
-                <th >Cust. ID</th>
-                <th>Date Join</th>
-                <th>Customer Name</th>
-                <th>Ticket Ordered</th>
-                <th>Location</th>
-                <th>Last Order</th>
-                <th>Total Spent</th>
-                <th>Actions</th>
-              </tr> 
+  <table>
+    {/* Table Header */}
+    <thead>
+      <tr className="table1">
+        <th></th>
+        <th>Cust. ID</th>
+        <th>Date Join</th>
+        <th>Customer Name</th>
+        <th>Ticket Ordered</th>
+        <th>Location</th>
+        <th>Last Order</th>
+        <th>Total Spent</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
 
-        <tbody>
-              {customers.map((customer, index) => (
-                <tr
-                  key={customer.id || index}
-                  onKeyDown={editingIndex === index ? handleRowKeyDown : undefined}
+    {/* Table Body */}
+    <tbody>
+      {customers.map((customer, index) => (
+        <tr
+          key={customer.id || index}
+          onKeyDown={editingIndex === index ? handleRowKeyDown : undefined}
+        >
+          <td>
+            <input type="checkbox" />
+          </td>
+
+          <td>
+            {editingIndex === index ? (
+              <input
+                type="text"
+                value={editingCustomer?.id || ""}
+                onChange={(e) => handleEditChange("id", e.target.value)}
+              />
+            ) : (
+              customer.id
+            )}
+          </td>
+
+          <td>
+            {editingIndex === index ? (
+              <input
+                type="text"
+                value={editingCustomer?.dateJoin || ""}
+                onChange={(e) => handleEditChange("dateJoin", e.target.value)}
+              />
+            ) : (
+              customer.dateJoin
+            )}
+          </td>
+
+          <td>
+            {editingIndex === index ? (
+              <input
+                type="text"
+                value={editingCustomer?.name || ""}
+                onChange={(e) => handleEditChange("name", e.target.value)}
+              />
+            ) : (
+              customer.name
+            )}
+          </td>
+
+          <td>
+            {editingIndex === index ? (
+              <input
+                type="text"
+                value={editingCustomer?.ticketOrdered || ""}
+                onChange={(e) =>
+                  handleEditChange("ticketOrdered", e.target.value)
+                }
+              />
+            ) : (
+              customer.ticketOrdered
+            )}
+          </td>
+
+          <td>
+            {editingIndex === index ? (
+              <input
+                type="text"
+                value={editingCustomer?.location || ""}
+                onChange={(e) => handleEditChange("location", e.target.value)}
+              />
+            ) : (
+              customer.location
+            )}
+          </td>
+
+          <td>
+            {editingIndex === index ? (
+              <input
+                type="text"
+                value={editingCustomer?.lastOrder || ""}
+                onChange={(e) => handleEditChange("lastOrder", e.target.value)}
+              />
+            ) : (
+              customer.lastOrder
+            )}
+          </td>
+
+          <td className="green">
+            {editingIndex === index ? (
+              <input
+                type="number"
+                value={editingCustomer?.totalSpent ?? ""}
+                onChange={(e) =>
+                  handleEditChange("totalSpent", e.target.value)
+                }
+              />
+            ) : (
+              <>
+                ${customer.totalSpent?.toFixed?.(2) ?? customer.totalSpent}
+              </>
+            )}
+          </td>
+
+          <td>
+            {editingIndex === index ? (
+              <>
+                <button className="edit" onClick={saveEdit}>
+                  ✔️
+                </button>
+                <button className="delete" onClick={cancelEdit}>
+                  ✖️
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className="edit"
+                  type="button"
+                  onClick={() => startEdit(index)}
                 >
-                  <td>
-                    <input type="checkbox" />
-                  </td>
-
-                  <td>
-                    {editingIndex === index ? (
-                      <input
-                        type="text"
-                        value={editingCustomer?.id || ""}
-                        onChange={(e) => handleEditChange("id", e.target.value)}
-                      />
-                    ) : (
-                      customer.id
-                    )}
-                  </td>
-                  <td>
-                    {editingIndex === index ? (
-                      <input
-                        type="text"
-                        value={editingCustomer?.dateJoin || ""}
-                        onChange={(e) => handleEditChange("dateJoin", e.target.value)}
-                      />
-                    ) : (
-                      customer.dateJoin
-                    )}
-                  </td>
-                  <td>
-                    {editingIndex === index ? (
-                      <input
-                        type="text"
-                        value={editingCustomer?.name || ""}
-                        onChange={(e) => handleEditChange("name", e.target.value)}
-                      />
-                    ) : (
-                      customer.name
-                    )}
-                  </td>
-                  <td>
-                    {editingIndex === index ? (
-                      <input
-                        type="text"
-                        value={editingCustomer?.ticketOrdered || ""}
-                        onChange={(e) =>
-                          handleEditChange("ticketOrdered", e.target.value)
-                        }
-                      />
-                    ) : (
-                      customer.ticketOrdered
-                    )}
-                  </td>
-                  <td>
-                    {editingIndex === index ? (
-                      <input
-                        type="text"
-                        value={editingCustomer?.location || ""}
-                        onChange={(e) => handleEditChange("location", e.target.value)}
-                      />
-                    ) : (
-                      customer.location
-                    )}
-                  </td>
-                  <td>
-                    {editingIndex === index ? (
-                      <input
-                        type="text"
-                        value={editingCustomer?.lastOrder || ""}
-                        onChange={(e) => handleEditChange("lastOrder", e.target.value)}
-                      />
-                    ) : (
-                      customer.lastOrder
-                    )}
-                  </td>
-                  <td className="green">
-                    {editingIndex === index ? (
-                      <input
-                        type="number"
-                        value={editingCustomer?.totalSpent ?? ""}
-                        onChange={(e) =>
-                          handleEditChange("totalSpent", e.target.value)
-                        }
-                      />
-                    ) : (
-                      <>
-                        $
-                        {customer.totalSpent?.toFixed
-                          ? customer.totalSpent.toFixed(2)
-                          : customer.totalSpent}
-                      </>
-                    )}
-                  </td>
-
-                  <td>
-                    {editingIndex === index ? (
-                      <>
-                        <button className="edit" onClick={saveEdit}>
-                          ✔️
-                        </button>
-                        <button className="delete" onClick={cancelEdit}>
-                          ✖️
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button
-                          className="edit"
-                          type="button"
-                          onClick={() => startEdit(index)}
-                        >
-                          ✏️
-                        </button>
-                        <button
-                          className="delete"
-                          type="button"
-                          onClick={() => deleteCustomer(index)}
-                        >
-                          🗑️
-                        </button>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  ✏️
+                </button>
+                <button
+                  className="delete"
+                  type="button"
+                  onClick={() => deleteCustomer(index)}
+                >
+                  🗑️
+                </button>
+              </>
+            )}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
       </main>
     </div>
   );

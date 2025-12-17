@@ -11,27 +11,31 @@ export default function Tickets() {
   const [ticketRows, setTicketRows] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [showSummary, setShowSummary] = useState(false);
-  const [todayTickets, setTodayTickets] = useState(0);
+  const [revenueSeries, setRevenueSeries] = useState([]);
   const [todayRevenue, setTodayRevenue] = useState(0);
   const [totalCustomers, setTotalCustomers] = useState(0);
-    const [showNotifications, setShowNotifications] = useState(false);
-  
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [todayTickets, setTodayTickets] = useState(0);
+  const [totalRevenue, setTotalRevenue] = useState(0);
+  const [revenueLabels, setRevenueLabels] = useState([]);
+  const [weeklyPieData, setWeeklyPieData] = useState([]);
+  const [latestSalesDynamic, setLatestSalesDynamic] = useState([]);
   const ondash = () => {
     navigate('/dash');
-  } 
+  }
   const oncustomer = () => {
     navigate('/customer');
-  } 
+  }
   const onlogin = () => {
     navigate('/');
-  } 
-  
+  }
+
   const onrecipt = () => {
     navigate('/recipt');
 
 
   }
-  const ontour = () => {    
+  const ontour = () => {
     navigate('/trips');
   }
   const now = new Date().toLocaleDateString();
@@ -79,11 +83,86 @@ export default function Tickets() {
     );
   });
   const latestSales = [
-  { name: "Olivia Johanson", event: "Event AB", time: "2m ago" },
-  { name: "Griezerman", event: "Event FG", time: "5m ago" },
-  { name: "Oconner", event: "Event DG", time: "6m ago" },
-  { name: "Uli Trumb", event: "Event JG", time: "8m ago" },
-];
+    { name: "Olivia Johanson", event: "Event AB", time: "2m ago" },
+    { name: "Griezerman", event: "Event FG", time: "5m ago" },
+    { name: "Oconner", event: "Event DG", time: "6m ago" },
+    { name: "Uli Trumb", event: "Event JG", time: "8m ago" },
+  ];
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("customers");
+      if (!stored) return;
+      const customers = JSON.parse(stored);
+      setTotalCustomers(customers.length);
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      // Tickets sold today
+      const todaysTickets = customers.filter(
+        (c) => c?.dateJoin === todayStr
+      ).length;
+      setTodayTickets(todaysTickets);
+
+      // Total revenue (all time)
+      const totalRev = customers.reduce(
+        (sum, c) => sum + Number(c?.totalSpent || 0),
+        0
+      );
+      setTotalRevenue(totalRev);
+
+      // Last 7 days revenue
+      const days = Array.from({ length: 7 }).map((_, idx) => {
+        const d = new Date();
+        d.setDate(d.getDate() - (6 - idx));
+        return d;
+      });
+
+      const labelFormatter = (d) =>
+        d.toLocaleDateString(undefined, { weekday: "short" });
+
+      const dayLabels = days.map(labelFormatter);
+      const perDayRevenue = days.map((d) => {
+        const key = d.toISOString().slice(0, 10);
+        return customers
+          .filter((c) => c?.dateJoin === key)
+          .reduce((sum, c) => sum + Number(c?.totalSpent || 0), 0);
+      });
+
+      setRevenueSeries(perDayRevenue);
+      setRevenueLabels(dayLabels);
+
+      // Weekly pie: split revenue into 3 buckets by amount per ticket
+      let low = 0, mid = 0, high = 0;
+      customers.forEach((c) => {
+        const v = Number(c?.totalSpent || 0);
+        if (v <= 50) low += v;
+        else if (v <= 150) mid += v;
+        else high += v;
+      });
+      const pie = [
+        { label: "≤ $50", value: low || 1, color: "#22c55e" },
+        { label: "$51–150", value: mid || 1, color: "#06b6d4" },
+        { label: "> $150", value: high || 1, color: "#f97316" },
+      ];
+      setWeeklyPieData(pie);
+
+      // Build latest sales list (most recent 5 bookings)
+      const sorted = [...customers].sort((a, b) => {
+        const ad = a.lastOrder || a.dateJoin || "";
+        const bd = b.lastOrder || b.dateJoin || "";
+        return bd.localeCompare(ad);
+      });
+      const latest = sorted.slice(0, 5).map((c) => ({
+        name: c.name || "Guest",
+        event: c.ticketOrdered || c.location || "Trip",
+        time: c.lastOrder || c.dateJoin || "",
+      }));
+      setLatestSalesDynamic(latest);
+    } catch (e) {
+      console.error("Failed to compute dashboard stats", e);
+    }
+  }, []);
   return (
     <div className="d-dashboard">
       <aside className="d-sidebar">
@@ -98,10 +177,10 @@ export default function Tickets() {
           <li className="d-menu-item active" >
             Tickets <span className="d-badge">2</span>
           </li>
-         
-  
+
+
           <li className="d-menu-item" onClick={oncustomer}>Customer</li>
-        
+
           <li className="d-menu-item" onClick={ontour}>Tours </li>
           <li className="d-menu-item" onClick={onlogin}>Log Out</li>
         </ul>
@@ -125,7 +204,7 @@ export default function Tickets() {
 
       <div className="d-main">
         <header className="d-topbar">
-         
+
           <h1 className="d-page-title">Ticket</h1>
 
           <div className="d-search">
@@ -145,10 +224,10 @@ export default function Tickets() {
 
           <div className="d-top-actions">
             {/* <button className="icon">⚙️</button> */}
-            <button className="icon"  onClick={() => setShowNotifications(true)}>🔔</button>
+            <button className="icon" onClick={() => setShowNotifications(true)}>🔔</button>
             <div className="d-user">
               <img
-               src={img1}
+                src={img1}
                 alt="user"
                 className="d-user-img"
               />
@@ -301,11 +380,11 @@ export default function Tickets() {
               <div className="d-large">25 Left</div>
             </div>
 
-              <div className="d-widget sales-summary">
+            <div className="d-widget sales-summary">
               <div className="d-widget-title">Sales Summary</div>
               <div className="d-sales-chart">
-                {["S","M","T","W","T","F","S"].map((d,i)=>(
-                  <div key={i} className="d-sales-bar" style={{height: `${30 + i*7}%`}} />
+                {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
+                  <div key={i} className="d-sales-bar" style={{ height: `${30 + i * 7}%` }} />
                 ))}
               </div>
               <button
@@ -329,46 +408,45 @@ export default function Tickets() {
 
         </div>
       </div>
-       
-      
-         
-       {showNotifications && (
-          <div className="notification-backdrop" onClick={() => setShowNotifications(false)}>
-            <div
-              className="notification-popup"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="notification-header">
-                <span>Notifications</span>
-                <button
-                  type="button"
-                  className="notification-close"
-                  onClick={() => setShowNotifications(false)}
-                >
-                  ✖
-                </button>
-              </div>
-              <div className="notification-body">
-                {latestSales.map((item, idx) => (
-                  <div key={idx} className="notification-item">
-                    <div className="notification-title">
-                      {item.name} bought a ticket
-                    </div>
-                    <div className="notification-sub">
-                      {item.event} • {item.time}
-                    </div>
+
+
+
+      {showNotifications && (
+        <div className="notification-backdrop" onClick={() => setShowNotifications(false)}>
+          <div
+            className="notification-popup"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="notification-header">
+              <span>Notifications</span>
+              <button
+                type="button"
+                className="notification-close"
+                onClick={() => setShowNotifications(false)}
+              >
+                ✖
+              </button>
+            </div>
+            <div className="notification-body">
+              {(latestSalesDynamic.length ? latestSalesDynamic : latestSales).map((item, idx) => (
+                <div key={idx} className="notification-item">
+                  <div className="notification-title">
+                    {item.name} bought a ticket
                   </div>
-                ))}
-                {latestSales.length === 0 && (
-                  <div className="notification-empty">
-                    No notifications yet.
+                  <div className="notification-sub">
+                    {item.event} • {item.time}
                   </div>
-                )}
-              </div>
+                </div>
+              ))}
+              {latestSales.length === 0 && (
+                <div className="notification-empty">
+                  No notifications yet.
+                </div>
+              )}
             </div>
           </div>
-        )}
-        
+        </div>
+      )}
     </div>
   );
 }
