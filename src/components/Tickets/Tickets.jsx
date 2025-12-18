@@ -63,7 +63,7 @@ export default function Tickets() {
           customer: c.name,
           location: c.location,
           sold: "1 Pcs",
-          refund: "NO",
+          refund: "NO" || "YES",
         }));
         setTicketRows(rows);
       }
@@ -163,6 +163,7 @@ export default function Tickets() {
       console.error("Failed to compute dashboard stats", e);
     }
   }, []);
+
   return (
     <div className="d-dashboard">
       <aside className="d-sidebar">

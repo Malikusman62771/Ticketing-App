@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "./Trips.css";
 import { useNavigate } from "react-router-dom";
-import muree from '../../assets/img/murree.png'
+import muree from '../../assets/img/Murree.png'
 import naran from '../../assets/img/Nran.png'
 import china from '../../assets/img/China border.png'
 import skardu from '../../assets/img/Skardu.png'
@@ -132,6 +132,9 @@ export default function Trips() {
   };
 
   const formatCurrency = (n) => `Rs ${Number(n || 0).toLocaleString()}`;
+
+
+//  to local string add commas in the value usually for thousands
 
   return (
     <div className="trips-root">
